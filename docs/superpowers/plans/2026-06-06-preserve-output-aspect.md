@@ -336,7 +336,7 @@ Expected: `trimToContent=false` 的测试通过；`trimToContent=true` 可能仍
 - Modify: `src/core/processor.ts`
 - Test: `src/core/processor.test.ts`
 
-- [ ] **Step 1: 在非 forced、非 off 的主流程中记录原图比例**
+- [x] **Step 1: 在非 forced、非 off 的主流程中记录原图比例**
 
 在 `processImage` 中、`const trimToContent = o.trimToContent;` 后加入：
 
@@ -344,7 +344,7 @@ Expected: `trimToContent=false` 的测试通过；`trimToContent=true` 可能仍
 	const sourceAspectRatio = getAspectRatio(img);
 ```
 
-- [ ] **Step 2: 在 outline 后、makeSquare 前插入比例 padding**
+- [x] **Step 2: 在 outline 后、makeSquare 前插入比例 padding**
 
 在 `src/core/processor.ts` 中找到主流程里的：
 
@@ -397,7 +397,7 @@ Expected: `trimToContent=false` 的测试通过；`trimToContent=true` 可能仍
 	}
 ```
 
-- [ ] **Step 3: 运行比例测试**
+- [x] **Step 3: 运行比例测试**
 
 Run:
 
@@ -407,16 +407,18 @@ pnpm test src/core/processor.test.ts -t "preserve source aspect ratio"
 
 Expected: 三个新增测试全部通过。
 
-- [ ] **Step 4: 提交实现**
+- [x] **Step 4: 提交实现**
 
 Run:
 
 ```bash
-git add src/core/processor.ts src/core/processor.test.ts
-git commit -m "fix: preserve output aspect ratio"
+git add src/core/processor.ts src/core/processor.test.ts docs/superpowers/plans/2026-06-06-preserve-output-aspect.md test/fixtures/*-expect.png
+git commit -m "fix: pad trimmed output to source aspect"
 ```
 
 Expected: 创建包含实现和测试更新的提交。
+
+Result: 更新 `auto_grid_detection`、`inner_background_removal`、`no_trimming`、`high_resolution` 四个受比例保持影响的 expected PNG fixture；未保留无关 fixture 重写。
 
 ---
 
