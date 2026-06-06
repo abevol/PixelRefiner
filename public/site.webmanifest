@@ -2,19 +2,19 @@
   "name": "Pixel Refiner",
   "short_name": "PixelRefiner",
   "description": "Optimize AI-generated pixel art into production-ready sprites.",
-  "start_url": "/",
+  "start_url": "/PixelRefiner/",
   "display": "standalone",
   "background_color": "#0f1115",
   "theme_color": "#0f1115",
   "lang": "en",
   "icons": [
     {
-      "src": "/favicon.ico",
+      "src": "/PixelRefiner/favicon.ico",
       "sizes": "48x48",
       "type": "image/x-icon"
     },
     {
-      "src": "/ogp.png",
+      "src": "/PixelRefiner/ogp.png",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "any"

@@ -4,7 +4,7 @@
 
 ![Pixel Refiner Demo](.github/assets/demo.png)
 
-### 🚀 今すぐツールを使う: <a href="https://pixel-refiner.app/" target="_blank">pixel-refiner.app</a>
+### 🚀 今すぐツールを使う: <a href="https://abevol.github.io/PixelRefiner/" target="_blank">abevol.github.io/PixelRefiner</a>
 
 **Pixel Refiner** は、AI生成などで作られたドット絵（ピクセルアート）を、素材やアイコンとして実用的なクオリティに最適化するWebツールです。
 アンチエイリアスの除去、グリッドの自動検出、背景透過処理に加え、複数画像の一括処理もブラウザ上で高速に行います。
@@ -75,7 +75,7 @@ AIで生成したドット絵は、しばしば「ドットがぼやけている
 ### インストール
 
 ```bash
-git clone https://github.com/HappyOnigiri/PixelRefiner.git
+git clone https://github.com/abevol/PixelRefiner.git
 cd PixelRefiner
 pnpm install
 ```
@@ -95,6 +95,10 @@ pnpm build
 ```
 
 `dist` ディレクトリに静的ファイルが出力されます。
+
+### GitHub Pages
+
+このリポジトリは `https://abevol.github.io/PixelRefiner/` のリポジトリ Pages 向けに設定されています。GitHub Pages の Source は **GitHub Actions** に設定してください。`main` への push で `.github/workflows/deploy-pages.yml` が Vite アプリをビルドし、`dist` ディレクトリをデプロイします。
 
 ### テスト
 

@@ -4,4 +4,4 @@ Allow: /
 Disallow:
 
 # Sitemap
-Sitemap: https://pixel-refiner.app/sitemap.xml
+Sitemap: https://abevol.github.io/PixelRefiner/sitemap.xml

@@ -4,7 +4,7 @@
 
 ![Pixel Refiner Demo](.github/assets/demo.png)
 
-### 🚀 Try it now: <a href="https://pixel-refiner.app/" target="_blank">pixel-refiner.app</a>
+### 🚀 Try it now: <a href="https://abevol.github.io/PixelRefiner/" target="_blank">abevol.github.io/PixelRefiner</a>
 
 **Pixel Refiner** is a web-based tool that cleans up pixel art — especially AI-generated pixel art — and turns it into high-quality assets and icons.
 It removes anti-aliasing, auto-detects pixel grids, makes backgrounds transparent, and supports batch processing of multiple images — all running fast in the browser.
@@ -75,7 +75,7 @@ Built with TypeScript + Vite.
 ### Setup
 
 ```bash
-git clone https://github.com/HappyOnigiri/PixelRefiner.git
+git clone https://github.com/abevol/PixelRefiner.git
 cd PixelRefiner
 pnpm install
 ```
@@ -95,6 +95,10 @@ pnpm build
 ```
 
 Output goes to the `dist` directory.
+
+### GitHub Pages
+
+This repository is configured for repository Pages at `https://abevol.github.io/PixelRefiner/`. GitHub Pages must use **GitHub Actions** as its source. Pushes to `main` run `.github/workflows/deploy-pages.yml`, build the Vite app, and deploy the `dist` directory.
 
 ### Tests
 

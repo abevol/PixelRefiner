@@ -4,7 +4,7 @@
 
 ![Pixel Refiner Demo](.github/assets/demo.png)
 
-### 立即使用：<a href="https://pixel-refiner.app/" target="_blank">pixel-refiner.app</a>
+### 立即使用：<a href="https://abevol.github.io/PixelRefiner/" target="_blank">abevol.github.io/PixelRefiner</a>
 
 **Pixel Refiner** 是一个基于 Web 的像素画清理工具，特别适合优化 AI 生成的像素画，并将其转换为高质量素材和图标。
 它可以移除抗锯齿、自动检测像素网格、让背景透明，并支持多张图片批量处理。所有处理都在浏览器内快速完成。
@@ -75,7 +75,7 @@ AI 生成的像素画经常会出现边缘模糊（抗锯齿痕迹）、网格�
 ### 安装
 
 ```bash
-git clone https://github.com/HappyOnigiri/PixelRefiner.git
+git clone https://github.com/abevol/PixelRefiner.git
 cd PixelRefiner
 pnpm install
 ```
@@ -95,6 +95,10 @@ pnpm build
 ```
 
 输出文件会生成到 `dist` 目录。
+
+### GitHub Pages
+
+本仓库已按仓库 Pages 配置，发布地址为 `https://abevol.github.io/PixelRefiner/`。GitHub Pages 的 Source 需要设为 **GitHub Actions**。推送到 `main` 后，`.github/workflows/deploy-pages.yml` 会构建 Vite 应用并部署 `dist` 目录。
 
 ### 测试
 
