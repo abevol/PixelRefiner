@@ -978,6 +978,73 @@ const padRawImage = (
 	return { width: outW, height: outH, data: out };
 };
 
+type AspectPadding = {
+	left: number;
+	top: number;
+	right: number;
+	bottom: number;
+	width: number;
+	height: number;
+};
+
+const getAspectRatio = (img: RawImage): number =>
+	img.height > 0 ? img.width / img.height : 1;
+
+const getAspectPadding = (
+	width: number,
+	height: number,
+	targetRatio: number,
+): AspectPadding => {
+	const safeRatio =
+		targetRatio > 0 && Number.isFinite(targetRatio) ? targetRatio : 1;
+	const currentRatio = height > 0 ? width / height : safeRatio;
+	if (Math.abs(currentRatio - safeRatio) < 0.0001) {
+		return { left: 0, top: 0, right: 0, bottom: 0, width, height };
+	}
+
+	const widthForHeight = Math.max(width, Math.ceil(height * safeRatio));
+	const heightForWidth = Math.max(height, Math.ceil(width / safeRatio));
+	const widthFirstError = Math.abs(widthForHeight / height - safeRatio);
+	const heightFirstError = Math.abs(width / heightForWidth - safeRatio);
+	const useWidthFirst =
+		widthFirstError < heightFirstError ||
+		(widthFirstError === heightFirstError &&
+			widthForHeight * height <= width * heightForWidth);
+
+	const outW = useWidthFirst ? widthForHeight : width;
+	const outH = useWidthFirst ? height : heightForWidth;
+	const dw = outW - width;
+	const dh = outH - height;
+	const left = Math.floor(dw / 2);
+	const top = Math.floor(dh / 2);
+
+	return {
+		left,
+		top,
+		right: dw - left,
+		bottom: dh - top,
+		width: outW,
+		height: outH,
+	};
+};
+
+export const padImageToAspectRatio = (
+	img: RawImage,
+	targetRatio = getAspectRatio(img),
+): { image: RawImage; padding: AspectPadding } => {
+	const padding = getAspectPadding(img.width, img.height, targetRatio);
+	return {
+		image: padRawImage(
+			img,
+			padding.left,
+			padding.top,
+			padding.right,
+			padding.bottom,
+		),
+		padding,
+	};
+};
+
 const applyColorReduction = (
 	img: RawImage,
 	mode: string,
@@ -1601,6 +1668,7 @@ export const processImage = (
 		preRemoveBackground: o.preRemoveBackground,
 	});
 	const trimToContent = o.trimToContent;
+	const sourceAspectRatio = getAspectRatio(img);
 	const trimAlphaThreshold = o.trimAlphaThreshold;
 
 	// force: Trim with content BBox -> Force convert to specified pixel size (W x H) (no auto-detection)
@@ -2048,31 +2116,55 @@ export const processImage = (
 				// - Even when trimming is OFF, we want to use the "estimated grid from content BBox" (to prevent crushing).
 				// - However, trimming OFF just leaves background (margins), so apply downsampling to the whole image (working).
 				//   This makes the number of cells (apparent size) of the center object more stable.
-				const outW = Math.max(1, Math.floor(working.width / est.cellW));
-				const outH = Math.max(1, Math.floor(working.height / est.cellH));
+				// Use the content BBox only to estimate pixel size. When projecting back to
+				// the full image, derive the output grid from a single cell size so the
+				// working/source aspect ratio is preserved.
+				const cellSize = Math.max(1, Math.min(est.cellW, est.cellH));
+				const outW = Math.max(1, Math.floor(working.width / cellSize));
+				const outH = Math.max(1, Math.floor(working.height / cellSize));
+				const cellW = working.width / outW;
+				const cellH = working.height / outH;
 				const includeCandidates = hint === undefined;
 				grid = {
-					cellW: est.cellW,
-					cellH: est.cellH,
+					cellW,
+					cellH,
 					offsetX: 0,
 					offsetY: 0,
 					outW,
 					outH,
 					cropX: 0,
 					cropY: 0,
-					cropW: outW * est.cellW,
-					cropH: outH * est.cellH,
+					cropW: working.width,
+					cropH: working.height,
 					score: est.score ?? 0,
 					candidates: includeCandidates
-						? est.candidates?.map((c) => ({
-								cellW: c.cellW,
-								cellH: c.cellH,
-								offsetX: 0,
-								offsetY: 0,
-								outW: c.outW,
-								outH: c.outH,
-								score: c.score ?? 0,
-							}))
+						? est.candidates?.map((c) => {
+								const candidateCellSize = Math.max(
+									1,
+									Math.min(c.cellW, c.cellH),
+								);
+								const candidateOutW = Math.max(
+									1,
+									Math.floor(working.width / candidateCellSize),
+								);
+								const candidateOutH = Math.max(
+									1,
+									Math.floor(working.height / candidateCellSize),
+								);
+								return {
+									cellW: working.width / candidateOutW,
+									cellH: working.height / candidateOutH,
+									offsetX: 0,
+									offsetY: 0,
+									outW: candidateOutW,
+									outH: candidateOutH,
+									cropX: 0,
+									cropY: 0,
+									cropW: working.width,
+									cropH: working.height,
+									score: c.score ?? 0,
+								};
+							})
 						: undefined,
 				};
 				o.debugHook?.("04-grid-crop", working, {
@@ -2239,6 +2331,47 @@ export const processImage = (
 				outH: finalResult.height,
 				cropX: baseCropX - cellDw * trimmedGrid.cellW,
 				cropY: baseCropY - cellDh * trimmedGrid.cellH,
+				cropW: finalResult.width * trimmedGrid.cellW,
+				cropH: finalResult.height * trimmedGrid.cellH,
+			};
+		}
+	}
+
+	if (!o.makeSquare) {
+		const { image: paddedResult, padding } = padImageToAspectRatio(
+			finalResult,
+			sourceAspectRatio,
+		);
+		if (paddedResult !== finalResult) {
+			const padLeftPx = Math.round(padding.left * trimmedGrid.cellW);
+			const padTopPx = Math.round(padding.top * trimmedGrid.cellH);
+			const padRightPx = Math.round(padding.right * trimmedGrid.cellW);
+			const padBottomPx = Math.round(padding.bottom * trimmedGrid.cellH);
+
+			finalResult = paddedResult;
+			compareBefore = padRawImage(
+				compareBefore,
+				padLeftPx,
+				padTopPx,
+				padRightPx,
+				padBottomPx,
+			);
+			compareBeforeSanitized = padRawImage(
+				compareBeforeSanitized,
+				padding.left,
+				padding.top,
+				padding.right,
+				padding.bottom,
+			);
+
+			const baseCropX = trimmedGrid.cropX ?? trimmedGrid.offsetX;
+			const baseCropY = trimmedGrid.cropY ?? trimmedGrid.offsetY;
+			trimmedGrid = {
+				...trimmedGrid,
+				outW: finalResult.width,
+				outH: finalResult.height,
+				cropX: baseCropX - padLeftPx,
+				cropY: baseCropY - padTopPx,
 				cropW: finalResult.width * trimmedGrid.cellW,
 				cropH: finalResult.height * trimmedGrid.cellH,
 			};
